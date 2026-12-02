@@ -443,5 +443,13 @@
     "No Purchase for" : "មិនបានទិញទរយះពេល",
     "days" : "ថ្ងៃ",
     "Purchase Status" : "ស្ថានភាពការទិញ",
-    "( Show areas, users, and depots that contain only customer data )" : "(បង្ហាញតំបន់ អ្នកប្រើប្រាស់ និងដេប៉ូដែលមានទិន្នន័យអតិថិជនតែប៉ុណ្ណោះ)"
+    "( Show areas, users, and depots that contain only customer data )" : "(បង្ហាញតំបន់ អ្នកប្រើប្រាស់ និងដេប៉ូដែលមានទិន្នន័យអតិថិជនតែប៉ុណ្ណោះ)",
+    "Location Comparison" : "ការប្រៀបធៀបទីតាំង",
+    "Report Location" : "ទីតាំងលក់",
+    "Distance from Customer Location" : "ចម្ងាយពីទីតាំងអតិថិជន",
+    "Within 50m Range" : "នៅក្នុងចម្ងាយ 50m",
+    "Location Mismatch" : "ទីតាំងមិនត្រូវគ្នា",
+    "Location Match" : "ទីតាំងត្រូវគ្នា",
+    "Location Unavailable" : "ទីតាំងមិនអាចប្រើបានទេ",
+    "Photo Stock" : "រូបថតស្តុក"
 }

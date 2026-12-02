@@ -1409,7 +1409,7 @@
 
                     statusElement.html(`
                         <i class="fas fa-check-circle"></i>
-                        <span>Within 50m Range</span>
+                        <span>{{__('Within 50m Range')}}</span>
                     `);
 
                 } else if (comparison.status === 'mismatch') {
@@ -1418,7 +1418,7 @@
 
                     statusElement.html(`
                         <i class="fas fa-exclamation-circle"></i>
-                        <span>Location Mismatch</span>
+                        <span>{{__('Location Mismatch')}}</span>
                     `);
 
                 } else {
@@ -1428,7 +1428,7 @@
 
                     statusElement.html(`
                         <i class="fas fa-question-circle"></i>
-                        <span>Location Unavailable</span>
+                        <span>{{__('Location Unavailable')}}</span>
                     `);
                 }
             }
