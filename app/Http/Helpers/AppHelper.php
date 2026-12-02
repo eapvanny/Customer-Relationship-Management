@@ -6,6 +6,8 @@ use App\Models\Customer;
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 
 class AppHelper
 {
@@ -593,6 +595,230 @@ private static function processResizeWithCustomSettings($image, $mimeType, $maxW
     
     return $result;
 }
+
+    public static function getUserUnderManagement($user = null): Builder
+    {
+        $user = $user ?? Auth::user();
+
+        if (!$user) {
+            return User::query()->whereRaw('1 = 0');
+        }
+
+        $query = User::with(['role', 'manager', 'supervisor']);
+
+        $userId = $user->id;
+        $roleId = (int) $user->role_id;
+        $type   = (int) $user->type;
+
+        /*
+        |--------------------------------------------------------------------------
+        | SE Users
+        |--------------------------------------------------------------------------
+        */
+        if (
+            $type === self::SE &&
+            in_array($roleId, [
+                self::USER_MANAGER,
+                self::USER_RSM,
+                self::USER_ASM,
+                self::USER_SUP,
+                self::USER_EMPLOYEE,
+            ], true)
+        ) {
+            if ($roleId === self::USER_MANAGER) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_RSM,
+                            self::USER_ASM,
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])->where('type', self::SE);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_RSM) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_ASM,
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])
+                        ->where('type', self::SE)
+                        ->where('rsm_id', $userId);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_ASM) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])
+                        ->where('type', self::SE)
+                        ->where('asm_id', $userId);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_SUP) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->where('role_id', self::USER_EMPLOYEE)
+                            ->where('type', self::SE)
+                            ->where('sup_id', $userId);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_EMPLOYEE) {
+
+                $query->where('id', $userId);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | SALE Users
+        |--------------------------------------------------------------------------
+        */
+        elseif (
+            $type === self::SALE &&
+            in_array($roleId, [
+                self::USER_MANAGER,
+                self::USER_RSM,
+                self::USER_ASM,
+                self::USER_SUP,
+                self::USER_EMPLOYEE,
+            ], true)
+        ) {
+            if ($roleId === self::USER_MANAGER) {
+
+                $query->where(function ($q) use ($userId, $user) {
+
+                    $q->where(function ($subQuery) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_RSM,
+                            self::USER_ASM,
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])
+                        ->where('type', self::SALE)
+                        ->where('status', 1);
+                    });
+
+                    // NSM can also see active HRC users
+                    if ($user->position === 'NSM') {
+                        $q->orWhere(function ($subQuery) {
+                            $subQuery->where('type', self::HRC)
+                                ->where('status', 1);
+                        });
+                    }
+
+                    // Always include logged-in user
+                    $q->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_RSM) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_ASM,
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])
+                        ->where('type', self::SALE)
+                        ->where('rsm_id', $userId)
+                        ->where('status', 1);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_ASM) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->whereIn('role_id', [
+                            self::USER_SUP,
+                            self::USER_EMPLOYEE,
+                        ])
+                        ->where('type', self::SALE)
+                        ->where('asm_id', $userId)
+                        ->where('status', 1);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_SUP) {
+
+                $query->where(function ($q) use ($userId) {
+                    $q->where(function ($subQuery) use ($userId) {
+                        $subQuery->where('role_id', self::USER_EMPLOYEE)
+                            ->where('type', self::SALE)
+                            ->where('sup_id', $userId)
+                            ->where('status', 1);
+                    })->orWhere('id', $userId);
+                });
+
+            } elseif ($roleId === self::USER_EMPLOYEE) {
+
+                $query->where('id', $userId);
+            }
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Other User Types / Roles
+        |--------------------------------------------------------------------------
+        */
+        elseif ($roleId === self::USER_MANAGER) {
+
+            $query->where(function ($q) use ($userId) {
+                $q->where('id', $userId)
+                    ->orWhere('manager_id', $userId);
+            });
+
+        } elseif ($roleId === self::USER_ADMINISTRATOR) {
+
+            $query->where(function ($q) use ($userId) {
+                $q->whereNotIn('role_id', [
+                    self::USER_SUPER_ADMIN,
+                ])->orWhere('id', $userId);
+            });
+
+        } elseif ($roleId === self::USER_ADMIN) {
+
+            $query->where(function ($q) use ($userId) {
+                $q->whereNotIn('role_id', [
+                    self::USER_SUPER_ADMIN,
+                    self::USER_ADMINISTRATOR,
+                ])->orWhere('id', $userId);
+            });
+
+        } elseif ($roleId === self::USER_DIRECTOR) {
+
+            $query->where(function ($q) use ($userId) {
+                $q->whereNotIn('role_id', [
+                    self::USER_SUPER_ADMIN,
+                    self::USER_ADMINISTRATOR,
+                    self::USER_ADMIN,
+                ])->orWhere('id', $userId);
+            });
+
+        } elseif (!in_array($roleId, [
+            self::USER_SUPER_ADMIN,
+            self::USER_ADMIN,
+        ], true)) {
+
+            $query->where('id', $userId);
+        }
+
+        return $query;
+    }
+
 public static function getCustomerQueryUnderManagement(
         Request $request,
         User $user

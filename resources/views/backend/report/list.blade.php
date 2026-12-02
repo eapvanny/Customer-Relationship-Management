@@ -23,6 +23,201 @@
             padding: 10px;
         }
 
+        .photo-card {
+            height: 100%;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .photo-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .photo-container {
+            width: 100%;
+            height: 350px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #f8f9fa;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+        }
+
+        .photo-detail {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .photo-title {
+            padding-top: 12px;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .location-comparison-card {
+            padding: 15px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+        }
+
+        .location-heading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 17px;
+            font-weight: 700;
+            color: #252525;
+        }
+
+        .location-heading i {
+            font-size: 20px;
+        }
+
+        .location-result {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border: 2px solid;
+            border-radius: 15px;
+            transition: all 0.2s ease;
+        }
+
+        .location-result.within-range {
+            background: #eaf5ee;
+            border-color: #b9dfc5;
+        }
+
+        .location-result.mismatch {
+            background: #fff0f0;
+            border-color: #f1b8b8;
+        }
+
+        .location-result.unavailable {
+            background: #f5f5f5;
+            border-color: #ddd;
+        }
+
+        .location-icon {
+            width: 75px;
+            height: 75px;
+            min-width: 75px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 20px;
+            font-size: 30px;
+        }
+
+        .within-range .location-icon {
+            background: #d4e9da;
+            color: #399c4b;
+        }
+
+        .mismatch .location-icon {
+            background: #f9dada;
+            color: #dc3545;
+        }
+
+        .unavailable .location-icon {
+            background: #e5e5e5;
+            color: #777;
+        }
+
+        .location-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .location-label {
+            font-size: 15px;
+            color: #777;
+            margin-bottom: 5px;
+        }
+
+        .location-distance {
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .within-range .location-distance {
+            color: #399c4b;
+        }
+
+        .mismatch .location-distance {
+            color: #dc3545;
+        }
+
+        .unavailable .location-distance {
+            color: #777;
+        }
+
+        .location-status {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .within-range .location-status {
+            background: #d4e9da;
+            color: #399c4b;
+        }
+
+        .mismatch .location-status {
+            background: #f9dada;
+            color: #dc3545;
+        }
+
+        .unavailable .location-status {
+            background: #e5e5e5;
+            color: #777;
+        }
+
+        .location-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #777;
+        }
+        /* Same Location */
+        .location-result.same-location {
+            background: #e4f5e9;
+            border-color: #81c995;
+        }
+
+        .same-location .location-icon {
+            background: #ccebd5;
+            color: #219653;
+        }
+
+        .same-location .location-distance {
+            color: #219653;
+        }
+
+        .same-location .location-status {
+            background: #ccebd5;
+            color: #219653;
+        }
+
         .infinity {
             width: 120px;
             height: 60px;
@@ -301,6 +496,34 @@
 
         .col-lg-8 {
             flex: 1;
+        }
+
+        @media (max-width: 576px) {
+            .photo-container {
+                height: 260px;
+            }
+            .location-result {
+                flex-wrap: wrap;
+                padding: 12px;
+                gap: 10px;
+            }
+
+            .location-icon {
+                width: 55px;
+                height: 55px;
+                min-width: 55px;
+                font-size: 23px;
+            }
+
+            .location-distance {
+                font-size: 26px;
+            }
+
+            .location-status {
+                margin-left: auto;
+                font-size: 12px;
+                padding: 8px 10px;
+            }
         }
     </style>
 @endsection
@@ -592,20 +815,111 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-12 col-sm-12 col-lg-12 col-xl-6 mt-2">
-                            <img loading="lazy" style="border: 1px solid #cfcfcf; width: auto; height: 350px; object-fit: cover;" id="modalPhotoOutlet" src=""
-                                class="img-fluid photo-detail" alt="Photo_outlet Detail">
-                            <div class="text-center mt-3">
-                                <b>{{ __('Outlet Photo') }}</b>
+                        <div class="col-12 mt-3">
+                            <div class="location-comparison-card">
+
+                                <div class="location-heading">
+                                    <i class="fas fa-map-marked-alt"></i>
+                                    <span>{{ __('Location Comparison') }}</span>
+                                </div>
+
+                                <div id="locationComparison"
+                                    class="location-result unavailable">
+
+                                    <div class="location-icon">
+                                        <i class="fas fa-arrows-alt-h"></i>
+                                    </div>
+
+                                    <div class="location-info">
+                                        <div class="location-label">
+                                            {{ __('Distance from Customer Location') }}
+                                        </div>
+
+                                        <div id="locationDistance" class="location-distance">
+                                            N/A
+                                        </div>
+                                    </div>
+
+                                    <div id="locationStatus" class="location-status">
+                                        <i class="fas fa-question-circle"></i>
+                                        <span>{{ __('Location Unavailable') }}</span>
+                                    </div>
+
+                                </div>
+
+                                <div class="location-footer">
+                                    <span>
+                                        <i class="fas fa-map-pin"></i>
+                                        {{ __('Customer Location') }}
+                                    </span>
+
+                                    <span>
+                                        <i class="fas fa-location-arrow"></i>
+                                        {{ __('Report Location') }}
+                                    </span>
+                                </div>
+
                             </div>
                         </div>
-                        <div class="col-md-12 col-sm-12 col-lg-12 col-xl-6 mt-2">
-                            <img loading="lazy" style="border: 1px solid #cfcfcf;  width: auto; height: 350px; object-fit: cover;" id="modalPhoto" src=""
-                                class="img-fluid photo-detail" alt="Photo Detail">
-                            <div class="text-center mt-3">
-                                <b>{{ __('POSM Photo') }}</b>
+
+                        <div class="row g-3">
+                            <!-- Outlet Photo -->
+                            <div class="col-12 col-xl-6">
+                                <div class="photo-card">
+                                    <div class="photo-container">
+                                        <img
+                                            loading="lazy"
+                                            id="modalPhotoOutlet"
+                                            src=""
+                                            class="photo-detail"
+                                            alt="Outlet Photo"
+                                        >
+                                    </div>
+                                    <div class="photo-title">
+                                        <i class="fas fa-store me-1"></i>
+                                        {{ __('Outlet Photo') }}
+                                    </div>
+                                </div>
                             </div>
+                            <!-- Stock Photo -->
+                            <div class="col-12 col-xl-6">
+                                <div class="photo-card">
+                                    <div class="photo-container">
+                                        <img
+                                            loading="lazy"
+                                            id="modalPhotoStock"
+                                            src=""
+                                            class="photo-detail"
+                                            alt="Stock Photo"
+                                        >
+                                    </div>
+                                    <div class="photo-title">
+                                        <i class="fas fa-boxes me-1"></i>
+                                        {{ __('Photo Stock') }}
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- POSM Photo -->
+                            <div class="col-12 col-xl-6">
+                                <div class="photo-card">
+                                    <div class="photo-container">
+                                        <img
+                                            loading="lazy"
+                                            id="modalPhoto"
+                                            src=""
+                                            class="photo-detail"
+                                            alt="POSM Photo"
+                                        >
+                                    </div>
+                                    <div class="photo-title">
+                                        <i class="fas fa-camera me-1"></i>
+                                        {{ __('POSM Photo') }}
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
+
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -1035,44 +1349,177 @@
                 $("#filters").trigger('click');
             });
 
+            // location comparison report and customer
+            function updateLocationComparison(comparison) {
+
+                const container = $('#locationComparison');
+                const distanceElement = $('#locationDistance');
+                const statusElement = $('#locationStatus');
+
+                container.removeClass(
+                    'within-range mismatch unavailable same-location'
+                );
+
+                if (
+                    !comparison ||
+                    comparison.distance_meters === null ||
+                    comparison.distance_meters === undefined
+                ) {
+                    container.addClass('unavailable');
+
+                    distanceElement.text('N/A');
+
+                    statusElement.html(`
+                        <i class="fas fa-question-circle"></i>
+                        <span>Location Unavailable</span>
+                    `);
+
+                    return;
+                }
+
+                const distance = Number(comparison.distance_meters);
+
+                if (!Number.isFinite(distance)) {
+                    container.addClass('unavailable');
+                    distanceElement.text('N/A');
+
+                    statusElement.html(`
+                        <i class="fas fa-question-circle"></i>
+                        <span>Location Unavailable</span>
+                    `);
+
+                    return;
+                }
+
+                distanceElement.text(`${Math.round(distance)} m`);
+
+                // Same location (within 1 meter)
+                if (comparison.status === 'same_location') {
+
+                    container.addClass('same-location');
+
+                    statusElement.html(`
+                        <i class="fas fa-map-pin"></i>
+                        <span>Same Location</span>
+                    `);
+
+                } else if (comparison.status === 'within_range') {
+
+                    container.addClass('within-range');
+
+                    statusElement.html(`
+                        <i class="fas fa-check-circle"></i>
+                        <span>Within 50m Range</span>
+                    `);
+
+                } else if (comparison.status === 'mismatch') {
+
+                    container.addClass('mismatch');
+
+                    statusElement.html(`
+                        <i class="fas fa-exclamation-circle"></i>
+                        <span>Location Mismatch</span>
+                    `);
+
+                } else {
+
+                    container.addClass('unavailable');
+                    distanceElement.text('N/A');
+
+                    statusElement.html(`
+                        <i class="fas fa-question-circle"></i>
+                        <span>Location Unavailable</span>
+                    `);
+                }
+            }
+
+
             // Handle view details
             $(document).on('click', '.img-detail', function() {
+
                 var reportId = $(this).data('id');
+
                 $.ajax({
                     url: '/report/' + reportId,
                     method: 'GET',
+
                     success: function(response) {
+
                         var report = response.report;
+
+                        // =====================================
+                        // 1. REPORT PHOTOS
+                        // =====================================
+
                         $('#modalPhoto').attr('src', report.photo);
+                        $('#modalPhotoStock').attr('src', report.photo_stock);
                         $('#modalPhotoOutlet').attr('src', report.outlet_photo);
+
+                        // =====================================
+                        // 2. EMPLOYEE INFORMATION
+                        // =====================================
+
                         $('#modalEmployeeName').text(report.employee_name);
                         $('#modalIdCard').text(report.staff_id_card);
                         $('#modalDriverName').text(report.driver_name);
                         $('#modalDriverId').text(report.driver_id);
+
+                        // =====================================
+                        // 3. CUSTOMER INFORMATION
+                        // =====================================
+
                         $('#modalArea').text(report.area);
                         $('#modalCustomerName').text(report.customer);
                         $('#modalOutlet').text(report.outlet);
                         $('#modalDate').text(report.date);
+                        $('#modalCity').text(report.city);
+
+                        // =====================================
+                        // 4. REPORT DETAILS
+                        // =====================================
+
                         $('#modalOther').text(report.other);
+
                         $('#modal250ml').text(report['250_ml']);
                         $('#modal350ml').text(report['350_ml']);
                         $('#modal600ml').text(report['600_ml']);
                         $('#modal1500ml').text(report['1500_ml']);
-                        $('#modalCity').text(report.city);
+
+                        // =====================================
+                        // 5. POSM INFORMATION
+                        // =====================================
+
                         $('#modalPosm').text(report.posm);
                         $('#modalQty').text(report.qty);
+
                         $('#modalPosm2').text(report.posm2);
                         $('#modalQty2').text(report.qty2);
+
                         $('#modalPosm3').text(report.posm3);
                         $('#modalQty3').text(report.qty3);
+
+                        // =====================================
+                        // 6. LOCATION COMPARISON
+                        // =====================================
+
+                        updateLocationComparison(response.location_comparison);
+
+                        // =====================================
+                        // 7. SHOW MODAL
+                        // =====================================
+
                         $('#viewModal').modal('show');
                     },
+
                     error: function(xhr) {
+
                         console.log('Error:', xhr);
+
                         alert('Failed to load report details.');
                     }
                 });
             });
+
 
             // Handle modal close
             $(document).on('click', '.btnClose', function() {

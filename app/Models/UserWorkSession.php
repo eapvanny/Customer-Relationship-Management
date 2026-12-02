@@ -19,12 +19,12 @@ class UserWorkSession extends Model
     ];
 
     protected $casts = [
-        'started_at' => 'datetime',
-        'ended_at' => 'datetime',
-        'start_latitude' => 'float',
-        'start_longitude' => 'float',
-        'end_latitude' => 'float',
-        'end_longitude' => 'float',
+        'started_at'       => 'datetime',
+        'ended_at'         => 'datetime',
+        'start_latitude'   => 'float',
+        'start_longitude'  => 'float',
+        'end_latitude'     => 'float',
+        'end_longitude'    => 'float',
     ];
 
     public function user(): BelongsTo
@@ -34,7 +34,10 @@ class UserWorkSession extends Model
 
     public function locations(): HasMany
     {
-        return $this->hasMany(UserLocationHistory::class);
+        return $this->hasMany(
+            UserLocationHistory::class,
+            'user_work_session_id'
+        );
     }
 
     public function latestLocation(): HasOne
@@ -42,6 +45,6 @@ class UserWorkSession extends Model
         return $this->hasOne(
             UserLocationHistory::class,
             'user_work_session_id'
-        )->latestOfMany('created_at');
+        )->latestOfMany('recorded_at');
     }
 }

@@ -99,6 +99,11 @@ class User extends Authenticatable
         return $this->hasMany(User::class, 'manager_id');
     }
 
+    public function workSessions()
+    {
+        return $this->hasMany(UserWorkSession::class, 'user_id');
+    }
+
     public function getFullNameAttribute()
     {
         $familyName = trim($this->family_name ?? '');

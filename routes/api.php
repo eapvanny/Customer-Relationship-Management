@@ -57,6 +57,8 @@ Route::middleware('auth:sanctum')->group(function () {
     |--------------------------------------------------------------------------
     */
     Route::prefix('live-location')->group(function () {
+        // Live Tracking
+        Route::get('/map', [LiveLocationController::class, 'displayMap']);
         // Check In and start tracking
         Route::post('/start', [LiveLocationController::class, 'start']);
         // Update GPS location every 15 seconds
@@ -65,6 +67,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/stop', [LiveLocationController::class, 'stop']);
         // Get current tracking status
         Route::get('/status', [LiveLocationController::class, 'status']);
+
+        // Tracking History
+        Route::get('/history/users', [LiveLocationController::class, 'historyUsers']);
+        Route::get('/history/sessions', [LiveLocationController::class, 'historySessions']);
+        // Get GPS route by session ID
+        Route::get(
+            '/history/{sessionId}',
+            [LiveLocationController::class, 'historyRoute']
+        )->whereNumber('sessionId');
+        Route::get('/offline-users', [LiveLocationController::class, 'offLineUser']);
+        Route::get('/user/detail', [LiveLocationController::class, 'getDetailUser']);
 
     });
 

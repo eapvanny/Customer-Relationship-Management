@@ -19,11 +19,11 @@ class UserLocationHistory extends Model
     ];
 
     protected $casts = [
-        'latitude' => 'float',
-        'longitude' => 'float',
-        'accuracy' => 'float',
-        'speed' => 'float',
-        'heading' => 'float',
+        'latitude'    => 'float',
+        'longitude'   => 'float',
+        'accuracy'    => 'float',
+        'speed'       => 'float',
+        'heading'     => 'float',
         'recorded_at' => 'datetime',
     ];
 

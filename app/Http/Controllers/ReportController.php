@@ -593,6 +593,66 @@ class ReportController extends Controller
             ? __(AppHelper::MATERIAL[$report->posm3])
             : ($report->posm_name3 ?? 'N/A');
 
+        $customer = $report->customer;
+
+        // Customer GPS coordinates
+        $customerLat = $customer->latitude ?? null;
+        $customerLng = $customer->longitude ?? null;
+
+        // Report GPS coordinates
+        $reportLat = $report->latitude ?? null;
+        $reportLng = $report->longitude ?? null;
+
+        $distance = null;
+        $isWithin50m = null;
+        $locationStatus = 'unavailable';
+
+        // Check that both locations have valid coordinates
+        if (
+            is_numeric($customerLat) &&
+            is_numeric($customerLng) &&
+            is_numeric($reportLat) &&
+            is_numeric($reportLng) &&
+            abs((float) $customerLat) <= 90 &&
+            abs((float) $reportLat) <= 90 &&
+            abs((float) $customerLng) <= 180 &&
+            abs((float) $reportLng) <= 180
+        ) {
+            // Convert degrees to radians
+            $lat1 = deg2rad((float) $customerLat);
+            $lng1 = deg2rad((float) $customerLng);
+
+            $lat2 = deg2rad((float) $reportLat);
+            $lng2 = deg2rad((float) $reportLng);
+
+            // Haversine Formula
+            $earthRadius = 6371000; // Earth radius in meters
+
+            $latDifference = $lat2 - $lat1;
+            $lngDifference = $lng2 - $lng1;
+
+            $a = sin($latDifference / 2) ** 2
+                + cos($lat1) * cos($lat2)
+                * sin($lngDifference / 2) ** 2;
+
+            $a = min(1, max(0, $a));
+
+            // Calculate distance
+            $distance = 2 * $earthRadius * asin(sqrt($a));
+
+            // Location status
+            if ($distance <= 1) {
+                $locationStatus = 'same_location';
+                $isWithin50m = true;
+            } elseif ($distance < 50) {
+                $locationStatus = 'within_range';
+                $isWithin50m = true;
+            } else {
+                $locationStatus = 'mismatch';
+                $isWithin50m = false;
+            }
+        }
+
         return response()->json([
             'report' => [
                 'photo' => $report->photo
@@ -601,6 +661,10 @@ class ReportController extends Controller
 
                 'outlet_photo' => $report->outlet_photo
                     ? asset('storage/' . $report->outlet_photo)
+                    : asset('images/avatar.png'),
+
+                'photo_stock' => $report->photo_stock
+                    ? asset('storage/' . $report->photo_stock)
                     : asset('images/avatar.png'),
 
                 'employee_name' => $employee_name,
@@ -651,7 +715,28 @@ class ReportController extends Controller
 
                 'posm3' => $posm3,
                 'qty3' => $report->qty3,
-            ]
+            ],
+            'location_comparison' => [
+                'customer_latitude'  => $customerLat,
+                'customer_longitude' => $customerLng,
+
+                'report_latitude'    => $reportLat,
+                'report_longitude'   => $reportLng,
+
+                'distance_meters' => $distance !== null
+                    ? round($distance, 1)
+                    : null,
+
+                'distance_display' => $distance !== null
+                    ? round($distance) . ' m'
+                    : 'N/A',
+
+                'is_within_50m' => $isWithin50m,
+
+                'status' => $locationStatus,
+
+                'threshold_meters' => 50,
+            ],
         ]);
     }
 
