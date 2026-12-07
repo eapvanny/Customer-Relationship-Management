@@ -161,16 +161,22 @@
     }
 
     .member-avatar {
-        width: 36px;
-        height: 36px;
-        flex-shrink: 0;
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
         border-radius: 50%;
+        overflow: hidden;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 12px;
-        font-weight: 700;
+    }
+
+    .member-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 50%;
+        display: block;
     }
 
     .member-info {
@@ -235,48 +241,72 @@
     /* Custom map markers */
 
     .sales-marker {
-        background: transparent;
-        border: none;
+        background: transparent !important;
+        border: none !important;
     }
 
     .sales-marker-wrapper {
+        width: 54px;
+        height: 68px;
         position: relative;
-        width: 48px;
-        height: 62px;
     }
 
-    .sales-marker-avatar {
-        width: 42px;
-        height: 42px;
+    /* Pin */
+    .sales-marker-pin {
         position: absolute;
-        left: 3px;
-        top: 0;
-        border: 3px solid white;
-        border-radius: 50% 50% 50% 5px;
+        top: 2px;
+        left: 5px;
+        width: 44px;
+        height: 44px;
+        border: 3px solid #fff;
+        border-radius: 50% 50% 50% 0;
         transform: rotate(-45deg);
-        box-shadow: 0 4px 12px rgba(0,0,0,.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        z-index: 2;
+    }
+
+    /* Photo */
+    .sales-marker-photo {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #fff;
+        transform: rotate(45deg);
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    .sales-marker-avatar span {
-        transform: rotate(45deg);
-        color: white;
-        font-size: 12px;
-        font-weight: 800;
+    .sales-marker-photo img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        border-radius: 50%;
+        display: block;
     }
 
+    .sales-marker-photo span {
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Blue Location Dot */
     .sales-marker-dot {
         position: absolute;
         width: 12px;
         height: 12px;
-        border: 2px solid white;
-        background: inherit;
+        background: #159b70;
+        border: 2px solid #fff;
         border-radius: 50%;
-        bottom: 2px;
-        left: 18px;
-        box-shadow: 0 2px 6px rgba(0,0,0,.2);
+        left: 19px;
+        bottom: 0;
+        z-index: 3;
+        box-sizing: content-box;
     }
 
     .map-user-popup {
@@ -720,42 +750,36 @@
             }
 
             function createMarkerIcon(user) {
-
                 const color = getColor(user.user_id);
-
                 const initials = escapeHtml(getInitials(user.name));
-
                 const photoUrl = user.photo || user.avatar_url || null;
 
                 const avatarContent = photoUrl
-                    ? `<img src="${escapeHtml(photoUrl)}" alt="">`
+                    ? `<img src="${escapeHtml(photoUrl)}"
+                            onerror="this.style.display='none';
+                            this.nextElementSibling.style.display='flex';">
+                    <span style="display:none;">${initials}</span>`
                     : `<span>${initials}</span>`;
 
                 return L.divIcon({
-
                     className: 'sales-marker',
-
                     html: `
                         <div class="sales-marker-wrapper">
 
-                            <div class="sales-marker-avatar"
-                                style="background:${color}">
-
-                                ${avatarContent}
-
+                            <div class="sales-marker-pin" style="background:${color}">
+                                <div class="sales-marker-photo">
+                                    ${avatarContent}
+                                </div>
                             </div>
 
-                            <div class="sales-marker-dot"
-                                style="background:${color}">
-                            </div>
+                            <!-- Location Dot -->
+                            <div class="sales-marker-dot"></div>
 
                         </div>
                     `,
-
-                    iconSize: [48, 62],
-                    iconAnchor: [24, 58],
-                    popupAnchor: [0, -55]
-
+                    iconSize: [54, 68],
+                    iconAnchor: [27, 66],
+                    popupAnchor: [0, -58]
                 });
             }
 
@@ -1050,10 +1074,10 @@
 
                     const photoUrl = user.photo || user.avatar_url || null;
 
-                    const avatarHtml = photoUrl
-
-                        ? `<img src="${escapeHtml(photoUrl)}" alt="">`
-
+                    const avatarHtml = user.photo
+                        ? `<img src="${escapeHtml(user.photo)}"
+                                alt="${escapeHtml(user.name)}"
+                                onerror="this.style.display='none'; this.parentElement.textContent='${escapeHtml(getInitials(user.name))}'">`
                         : escapeHtml(getInitials(user.name));
 
                     const connectionLabel =

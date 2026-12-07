@@ -201,7 +201,7 @@ class LiveTrackingController extends Controller
                     ?: 'Unknown',
 
                 'username' => $user?->username,
-
+                'photo' => $user?->photo ? asset('storage/' . $user->photo) : null,
                 'position' => $user?->position,
 
                 'area' => $user?->area,

@@ -438,9 +438,7 @@ class LiveLocationController extends Controller
 
         $date = $validated['date'] ?? now()->toDateString();
 
-        $today = now()->toDateString();
-
-        $isToday = $date === $today;
+        $isToday = $date === now()->toDateString();
 
         // Get users under management
         $users = AppHelper::getUserUnderManagement()
@@ -460,21 +458,42 @@ class LiveLocationController extends Controller
             })
             ->get();
 
-        // Today: Return all users regardless of check-in/check-out.
         if ($isToday) {
 
-            $offlineUsers = $users;
+            // Get today's latest work session for each user
+            $latestSessions = UserWorkSession::query()
+                ->whereIn('user_id', $users->pluck('id'))
+                ->whereDate('started_at', $date)
+                ->orderByDesc('started_at')
+                ->get()
+                ->unique('user_id')
+                ->keyBy('user_id');
+
+            // Today: Show only users who are offline
+            $offlineUsers = $users->filter(function ($user) use ($latestSessions) {
+
+                $session = $latestSessions->get($user->id);
+
+                // Never checked in today
+                if (!$session) {
+                    return true;
+                }
+
+                // Checked out
+                return !is_null($session->ended_at);
+
+            })->values();
 
         } else {
 
-            // Past date: Find users who checked in on that date.
+            // Past date: Get users who checked in on that date
             $checkedInUserIds = UserWorkSession::query()
                 ->whereIn('user_id', $users->pluck('id'))
                 ->whereDate('started_at', $date)
                 ->distinct()
                 ->pluck('user_id');
 
-            // Only users who did NOT check in on the selected date.
+            // Show only users who did NOT check in
             $offlineUsers = $users
                 ->whereNotIn('id', $checkedInUserIds)
                 ->values();
