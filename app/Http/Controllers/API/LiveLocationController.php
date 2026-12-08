@@ -508,6 +508,7 @@ class LiveLocationController extends Controller
             'users' => $offlineUsers->map(function ($user) {
                 return [
                     'user_id' => $user->id,
+                    'staff_id_card' => $user->staff_id_card,
                     'user_name' => trim(
                         ($user->family_name ?? '') . ' ' .
                         ($user->name ?? '')
