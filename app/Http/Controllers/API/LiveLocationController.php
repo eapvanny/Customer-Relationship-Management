@@ -445,6 +445,7 @@ class LiveLocationController extends Controller
             ->where('status', 1)
             ->select([
                 'id',
+                'staff_id_card',
                 'name',
                 'family_name',
                 'photo',
