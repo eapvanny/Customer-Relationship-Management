@@ -18,8 +18,8 @@ return new class extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete();
 
-            $table->timestamp('started_at');
-            $table->timestamp('ended_at')->nullable();
+            $table->datetime('started_at');
+            $table->datetime('ended_at')->nullable();
 
             $table->decimal('start_latitude', 10, 7)->nullable();
             $table->decimal('start_longitude', 10, 7)->nullable();
